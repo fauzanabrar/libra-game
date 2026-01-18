@@ -1,95 +1,73 @@
-# Training Template - Adaptive Practice Starter
+# Libra Live Math
 
-A reusable Next.js template for building adaptive training apps. It includes a configurable training engine, modular providers, optional PWA/SEO/ads, and a polished UI you can keep or swap.
+A livestream-friendly math game that pulls answers from YouTube LiveChat and signed-in web players, validates them in real time, and keeps a live leaderboard.
 
 ## Features
 
-- Provider-driven training flow with session settings and analytics
-- Modular config for branding, SEO, ads, and PWA behavior
-- Responsive UI with light/dark theme toggle
-- Local storage persistence for sessions and settings
-- Optional ads (disabled by default)
+- Supabase auth (email/password + Google)
+- Adaptive question engine (random skill mix, difficulty scaling)
+- YouTube LiveChat ingestion with OAuth
+- Live leaderboard + recent correct feed
+- Stream-ready single-window dashboard UI
 
-## Tech Stack
+## Setup
 
-- Next.js 16 (App Router)
-- TypeScript
-- CSS Modules
-- PWA-ready service worker and manifest
-
-## Getting Started
+1. Install dependencies
 
 ```bash
 npm install
-npm run dev
-```
-Open `http://localhost:3000` in your browser.
-
-### Production build
-
-```bash
-npm run build
-npm run start
 ```
 
-## Template Setup
+2. Create a Supabase project and run the schema
 
-See `TEMPLATE_SETUP.md` for a step-by-step checklist.
+- Open the SQL editor in Supabase.
+- Paste and run `supabase/schema.sql`.
+- Enable Realtime for `games`, `questions`, `answers`, and `leaderboard` tables.
 
-## Project Structure
+3. Configure Supabase Auth
 
-```
-training-template/
-  src/
-    app/
-      layout.tsx
-      page.tsx
-      page.module.css
-      globals.css
-      sitemap.ts
-      robots.ts
-    config/
-      app.ts
-      features.ts
-      training.ts
-      seo.ts
-      ads.ts
-      pwa.ts
-    components/
-      ads/
-        InlineScriptAdSlot.tsx
-      PopUnderAd.tsx
-      ServiceWorkerRegister.tsx
-    features/
-      training/
-        providers/
-          mathTrainingProvider.ts
-        types.ts
-        useTrainingSession.ts
-    hooks/
-      useThemeMode.ts
-    lib/
-      math.ts
-      storage.ts
-  public/
-    manifest.json
-    sw.js
-    icons/
-```
+- Enable Email and Google providers.
+- Add your site URL (e.g. `http://localhost:3000`) in Supabase Auth settings.
 
-## Customization Overview
+4. Configure Google OAuth for YouTube
 
-- Branding and metadata: `src/config/app.ts`, `src/config/seo.ts`
-- Feature toggles (PWA/SEO/ads): `src/config/features.ts`
-- Training flow + copy: `src/config/training.ts`
-- Provider logic: `src/features/training/providers/`
+- Create OAuth credentials in Google Cloud Console.
+- Add `http://localhost:3000/api/youtube/callback` as an authorized redirect URI.
 
-## Deployment
+5. Add environment variables
 
-For production, set:
+Create a `.env.local` based on `.env.example`:
 
 ```env
-NEXT_PUBLIC_SITE_URL=https://your-domain.com
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_OAUTH_REDIRECT_URI=http://localhost:3000/api/youtube/callback
 ```
 
-Deploy to Vercel or any Node-compatible hosting.
+6. Run the app
+
+```bash
+npm run dev
+```
+
+## Host Flow
+
+1. Sign in and create a game.
+2. Connect YouTube (Host Console).
+3. Paste a YouTube live video URL and fetch the live chat id.
+4. Start chat sync and click Next Question.
+
+## Player Flow
+
+1. Sign in.
+2. Set a display name.
+3. Submit answers directly in the Player Console.
+
+## Notes
+
+- The host account controls question flow and chat polling.
+- Leaderboard and answers update via Supabase Realtime subscriptions.
